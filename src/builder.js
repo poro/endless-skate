@@ -8,6 +8,8 @@ export class Builder {
   clear() { this.n = this.k = 0; return this; }
   /** Local frame: x right, y up, z forward. */
   at(o = [0, 0, 0], R = [1, 0, 0], U = [0, 1, 0], F = [0, 0, -1]) { this.o = o; this.R = R; this.U = U; this.F = F; return this; }
+  /** Identity frame for points already in chunk space (no z flip). */
+  raw() { return this.at([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]); }
   p(x, y, z) { const { o, R, U, F } = this; return [o[0] + R[0] * x + U[0] * y + F[0] * z, o[1] + R[1] * x + U[1] * y + F[1] * z, o[2] + R[2] * x + U[2] * y + F[2] * z]; }
   dir(x, y, z) { const { R, U, F } = this; return [R[0] * x + U[0] * y + F[0] * z, R[1] * x + U[1] * y + F[1] * z, R[2] * x + U[2] * y + F[2] * z]; }
   v(p, n, c, u, v, m, w = 0) {

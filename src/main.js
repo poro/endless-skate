@@ -21,7 +21,7 @@ function boot() {
   const R = new Renderer($('view'), { mobile }), W = new World(R.gl), fx = new Fx(), snd = new Sound(), hud = new Hud(), cam = new Camera(), pilot = new Autopilot(), body = new RiderBody(), B = new Builder(20000, 60000);
   let mode = demo ? 'demo' : 'title', paused = false, time = 0, hit = 0, cycle = Q.has('cycle') ? 0 : -1, combo = 0;
   const pos = () => { const p = at(r.d, r.s); p[1] = r.y; return p; }, vel = () => mul(frame(r.d).T, r.v), playing = () => mode !== 'title';
-  const vol = (c) => 0.16 * Math.exp(-Math.abs(c.d - r.d) / 25), zoneStart = Math.max(0, ZONES.findIndex((z) => z.id === Q.get('zone'))), startD = () => (Q.get('zone') ? zoneStart * ZONE + 70 : 6);
+  const vol = (c) => 0.16 * Math.exp(-Math.abs(c.d - r.d) / 25), zoneStart = Math.max(0, ZONES.findIndex((z) => z.id === Q.get('zone'))), startD = () => (Q.get('zone') ? zoneStart * ZONE + 133 : 6);
   const emit = (n, e = {}) => {
     if (n === 'trick') { if (playing()) { hud.trick(e.name, e.pts, e.kind); snd.chime(combo++); } } else if (n === 'bank') { combo = 0; if (playing() && e.n > 1) { hud.trick(`Combo ×${e.mult}`, e.pts, 'bank'); snd.bank(e.n); } }
     else if (n === 'bail') { combo = 0; hit = 1; cam.shake = 1; snd.crash(); if (playing()) hud.trick(e.why, 0, 'bail'); fx.smoke(pos(), vel(), 14, 0.4); } else if (n === 'thud') { snd.land(0.4); fx.smoke(pos(), vel(), 6, 0.3); }

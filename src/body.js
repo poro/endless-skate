@@ -64,8 +64,8 @@ export class RiderBody {
       L.limb(sh, a.joint, 0.062 * w, 0.05 * w, C(K.top), 18, 8); L.limb(a.joint, a.end, 0.05 * w, 0.038 * w, C(helmet ? K.top : K.top), 18, 8); L.blob(a.joint, [0.051 * w, 0, 0], [0, 0.051 * w, 0], [0, 0, 0.051 * w], C(K.top), 18, 7); L.blob(sh, [0.066 * w, 0, 0], [0, 0.066 * w, 0], [0, 0, 0.066 * w], C(K.top), 18, 7); const hd = norm(sub(a.end, a.joint)); L.blob(mad(a.end, hd, 0.045), [0.036, 0, 0], [0, 0.036, 0], [0, 0, 0.036], C(K.hand), 0, 7);
     }
     // Torso as a rounded loft from hips to shoulders.
-    const fr = norm(cross(up, side)); b.at(pel, side, fr, up); const h = Math.hypot(...sub(neck, pel)); const rg = (z, d, wd) => [z, -d, d, wd]; b.loft([rg(-0.1, 0.09, 0.115), rg(0, 0.105 * w, 0.14 * w), rg(h * 0.35, 0.1 * w, 0.135 * w), rg(h * 0.72, 0.118 * w, 0.17 * w), rg(h * 0.9, 0.095, 0.165), rg(h, 0.055, 0.075)], C(K.top), 18, 14, 0.75, 1);
-    b.loft([rg(-0.12, 0.092 * w, 0.12 * w), rg(0.0, 0.1 * w, 0.135 * w), rg(0.03, 0.09, 0.12)], C(K.leg), 18, 12, 0.75, 1); b.box(0, 0, 0, 0, 0, 0, K.trim);
+    const fr = norm(cross(up, side)); b.at(pel, side, fr, up); const h = Math.hypot(...sub(neck, pel)); const rg = (z, d, wd) => [z, -d, d, wd]; b.loft([rg(-0.09, 0.104 * w, 0.138 * w), rg(0, 0.105 * w, 0.14 * w), rg(h * 0.35, 0.1 * w, 0.135 * w), rg(h * 0.72, 0.118 * w, 0.17 * w), rg(h * 0.9, 0.095, 0.165), rg(h, 0.055, 0.075)], C(K.top), 18, 14, 0.75, 1);
+    b.loft([rg(-0.15, 0.09, 0.112), rg(-0.05, 0.094, 0.122), rg(0.02, 0.085, 0.112)], C(K.leg), 18, 12, 0.75, 1); b.box(0, 0, 0, 0, 0, 0, K.trim);
     b.loft([rg(h * 0.5, 0.113 * w, 0.157 * w), rg(h * 0.62, 0.121 * w, 0.171 * w)], C(K.trim), 18, 14, 0.75, 1);
     L.limb(mad(neck, up, -0.03), mad(neck, up, 0.07), 0.05, 0.047, C(K.skin || SKIN[0]), 0, 8, false);
     const hu = norm(add(mul(up, 0.35), [0, 0.65, 0])), hs = norm(cross(face, hu)), hf = cross(hu, hs), c = mad(mad(neck, hu, 0.165), hf, 0.02), Z = (a, r) => mul(a, r), sk = C(K.skin || SKIN[0]);

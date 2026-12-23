@@ -30,7 +30,7 @@ The street is generated in 40 m chunks and loops through four zones, 720 m each,
 | Pop and flips | High pop, fast flips and spins | Lower pop, slower flips |
 | Steering | Quick and tight | Slow to turn in, deeper carve, longer slides |
 | Grinds | Keeps its speed, locks on easily | Scrubs speed, needs a closer landing |
-| Rider | Beanie and hoodie | Full-face helmet and race kit |
+| Rider | Beanie and hoodie | Helmet with visor and race kit |
 
 ## Controls
 

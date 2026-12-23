@@ -49,6 +49,8 @@ function boot() {
       else if (e.type === 'sprinkler') { if (Math.random() < dt * 45) { const o = q(), a = Math.sin(time * 1.3 + e.d) * 1.6 + 1.57; o[1] += 0.12; const { T: t, N: n } = frame(e.d); fx.water(o, add(add(mul(t, Math.cos(a) * 3.8), mul(n, -Math.sign(e.s) * Math.sin(a) * 2)), [0, 4.2, 0]), 3, 0.3, 0.022); } }
       else if (e.type === 'steam' && Math.random() < dt * 9) fx.add(at(e.d + rand(-0.6, 0.6), e.s + rand(-0.5, 0.5), 0.1), [rand(-0.2, 0.2), rand(0.7, 1.3), rand(-0.2, 0.2)], 0.3, [0.6, 0.55, 0.6, 0.13], rand(1.6, 2.8), { grow: 0.5 });
     }
+    // Faint wind streaks past the camera once the pace picks up.
+    if (r.v > 11 && mode !== 'title' && Math.random() < dt * (r.v - 9) * 5) { const k = Math.random() < 0.5 ? -1 : 1; fx.add(at(r.d + rand(8, 18), r.s + k * rand(1.8, 4.5), rand(0.3, 3.2)), mul(v, -0.5), 0.007, [1, 1, 1, 0.2], 0.45, { str: 0.13 }); }
     fx.update(dt);
   }
   const emptyIn = () => ({ steer: 0, push: true, brake: false, jump: false, spin: 0, manual: false, grab: false, tricks: [] });
@@ -63,8 +65,8 @@ function boot() {
     for (const p of T.peds) if (p.d < r.d + 130) { const q = at(p.d, p.s, Math.abs(p.s) > 7 ? CURB : 0.01), f = frame(p.d); const F = p.cross ? mul(f.N, p.cross) : mul(f.T, p.dir); person(B, p, [q[0] - o[0], q[1] - o[1], q[2] - o[2]], norm(p.hit ? [F[0], 0, F[2]] : F), time); }
     for (const c of T.cars) { if (!c.pos) continue; const dim = 0.35 + pal.lamp; for (const s of [-0.68, 0.68]) { const h = (z, y, q) => add(add(add(c.pos, mul(c.F, z)), mul(c.R, s * q)), [0, y, 0]); if (c.dir < 0) fx.glows.push([h(c.L + 0.1, 0.62, 1), 0.55 + 0.35 * pal.lamp, [1.1 * dim, 0.95 * dim, 0.7 * dim]]); else fx.glows.push([h(-c.L - 0.1, 0.72, 1), c.brake ? 0.7 : 0.38, c.brake ? [1.8, 0.08, 0.04] : [0.8 * dim, 0.03, 0.02]]); } }
     if (pal.lamp > 0.1) for (const c of W.live.values()) for (const l of c.lamps || []) fx.glows.push([at(l[0], l[1], 6.9), 1.5, [0.75 * pal.lamp, 0.45 * pal.lamp, 0.2 * pal.lamp]]);
-    cam.update(Math.min(1 / 30, draw.dt || 0.016), r, time, mode === 'title'); const g = r.gnd ? r.gnd.y : o[1], e = cam.eye;
-    R.render({ d: r.d, time, world: W, cars: T.cars.filter((c) => c.pos), cones: T.cones || [], origin: o, builder: B, cam, pal, fx, rush: mode === 'title' ? 0 : clamp((r.v - 10) / 14), hit, blob: [o[0] - e[0], g - e[1], o[2] - e[2], clamp(1 - (o[1] - g) * 0.6)] });
+    cam.update(Math.min(0.1, draw.dt || 0.016), r, time, mode === 'title'); const g = r.gnd ? r.gnd.y : o[1], e = cam.eye;
+    R.render({ d: r.d, time, world: W, cars: T.cars.filter((c) => c.pos), cones: T.cones || [], origin: o, builder: B, cam, pal, fx, rush: mode === 'title' ? 0 : clamp((r.v - 8) / 12), hit, blob: [o[0] - e[0], g - e[1], o[2] - e[2], clamp(1 - (o[1] - g) * 0.6)] });
     hud.update(r, zoneAt(r.d));
   }
   function loop(now) {

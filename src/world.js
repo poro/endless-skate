@@ -26,7 +26,7 @@ export class World {
         if (r.pipe) { if (d > r.d0 && d < r.d1 && s * r.side > r.s0) { const t = clamp((s * r.side - r.s0) / (r.s1 - r.s0)), e = clamp(Math.min(d - r.d0, r.d1 - d) / 2); h = Math.max(h, r.h * t * t * e); kind = 'pipe'; } }
         else if (Math.abs(s - r.s) < r.hw) { const k = rampH(r, d); if (k > h && y > base + k - (r.kind === 'ledge' ? 0.2 : 0.6)) { h = k; kind = r.kind; } }
       }
-      for (const o of c.solids) if (o.roof && !o.gone && Math.abs(d - o.d) < o.hl && Math.abs(s - o.s) < o.hw && y > base + o.h - 0.35) { h = Math.max(h, o.h); kind = 'roof'; }
+      for (const o of c.solids) if (o.roof && !o.gone && Math.abs(d - o.d) < o.hl && Math.abs(s - o.s) < o.hw && y > base + o.h - 0.4) { h = Math.max(h, o.h); kind = 'roof'; }
     }
     return { y: base + h, h, kind };
   }
@@ -70,21 +70,21 @@ export class World {
       else if (z === 0) {
         if (x < 0.3) { park(a + 1, s - k * -0.4); park(a + 9, s + k * 0.4); if (r() < 0.6) park(a + 24, s + k * 0.4); }
         else if (x < 0.55) { const e = kicker(a, s - k * 0.3, 1.0); park(e + 5.6, s); if (r() < 0.5) park(e + 11.5, s); }
-        else if (x < 0.75) { rail(a + 6, 8, s, 0.42); if (r() < 0.6) park(a + 27, s + k * 0.4); }
-        else if (x < 0.9) { ledge(a + 5, 8, s + k * 0.6, 0.42); park(a + 28, s + k * 0.4); } else { cones(a, s - 1, 4, 0.7); park(a + 18, s + k * 0.4); }
+        else if (x < 0.75) { rail(a + 6, 13, s, 0.42); if (r() < 0.6) park(a + 27, s + k * 0.4); }
+        else if (x < 0.9) { ledge(a + 5, 13, s + k * 0.6, 0.42); park(a + 28, s + k * 0.4); } else { cones(a, s - 1, 4, 0.7); park(a + 18, s + k * 0.4); }
       } else if (z === 1) {
         if (x < 0.25) { const e = kicker(a, s, 1.15, 3.8, 1.4, 'dock'); put(e + 5, s, 0); P.dumpster(b); solid(e + 5, s, 1.35, 0.9, 1.45, 'dumpster', true); }
-        else if (x < 0.45) { ledge(a + 3, 10, s + k * 0.5, 0.5); put(a + 24, s, 0, 0, r() * 6); P.cart(b); solid(a + 24, s, 0.45, 0.4, 1, 'cart'); }
-        else if (x < 0.62) { rail(a + 5, 9, s, 0.55); park(a + 26, s, 'van'); }
+        else if (x < 0.45) { ledge(a + 3, 14, s + k * 0.5, 0.5); put(a + 24, s, 0, 0, r() * 6); P.cart(b); solid(a + 24, s, 0.45, 0.4, 1, 'cart'); }
+        else if (x < 0.62) { rail(a + 5, 13, s, 0.55); park(a + 26, s, 'van'); }
         else if (x < 0.8) { const e = kicker(a, s, 1.1); park(e + 6.5, s, 'van'); }
         else { park(a, s); put(a + 12, s, 0, 0, 0.5); P.cart(b); solid(a + 12, s, 0.45, 0.4, 1, 'cart'); cones(a + 20, s, 3, 0); }
       } else if (z === 2) {
         if (x < 0.32) { stairs(a + 3, s + k * 0.1); if (r() < 0.6) cones(a + 27, s, 2, 0.8); }
         else if (x < 0.52) { const e = kicker(a, s, 1.25, 4, 1.3); park(e + 8.5, s, r() < 0.45 ? 'bus' : 'cab'); }
-        else if (x < 0.7) { cones(a, s - k * 1.2, 3, k * 0.9); put(a + 9, s, 0); P.barrier(b, 2.4); solid(a + 9, s, 0.25, 1.2, 1.1, 'barrier'); rail(a + 17, 8, s, 0.5); }
-        else if (x < 0.85) { ledge(a + 4, 11, s + k * 0.4, 0.52, 1, [0.4, 0.38, 0.37]); park(a + 28, s + k * 0.3, 'cab'); } else { park(a, s + k * 0.3, 'cab'); park(a + 7, s + k * 0.3); park(a + 20, s + k * 0.3, 'van'); }
+        else if (x < 0.7) { cones(a, s - k * 1.2, 3, k * 0.9); put(a + 9, s, 0); P.barrier(b, 2.4); solid(a + 9, s, 0.25, 1.2, 1.1, 'barrier'); rail(a + 17, 13, s, 0.5); }
+        else if (x < 0.85) { ledge(a + 4, 15, s + k * 0.4, 0.52, 1, [0.4, 0.38, 0.37]); park(a + 28, s + k * 0.3, 'cab'); } else { park(a, s + k * 0.3, 'cab'); park(a + 7, s + k * 0.3); park(a + 20, s + k * 0.3, 'van'); }
       } else {
-        if (x < 0.36) { pipe(a, 24, k); ledge(a + 4, 8, s - k * 0.4, 0.45); } else if (x < 0.62) funbox(a + 6, s); else if (x < 0.8) { ledge(a + 2, 12, s, 0.5, 1); rail(a + 21, 8, s, 0.5); } else { const e = kicker(a, s, 1.2, 3.6, 1.5, 'bank'); ledge(e + 7, 9, s, 0.55, 1); }
+        if (x < 0.36) { pipe(a, 24, k); ledge(a + 4, 8, s - k * 0.4, 0.45); } else if (x < 0.62) funbox(a + 6, s); else if (x < 0.8) { ledge(a + 2, 14, s, 0.5, 1); rail(a + 21, 11, s, 0.5); } else { const e = kicker(a, s, 1.2, 3.6, 1.5, 'bank'); ledge(e + 7, 13, s, 0.55, 1); }
       }
       // Sidewalk life.
       let q = d0 + 8 + r() * 24; if (Math.abs(mod(q, 30) - 15) < 2.5) q += 5; if (r() < 0.42 && !c.ramps.some((p) => p.pipe && p.side === k)) hydrant(q, k * 7.75, r() < 0.45);

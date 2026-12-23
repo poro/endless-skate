@@ -3,8 +3,8 @@ import { clamp, mix, ease, wrapPi, rand, TAU } from './math.js';
 import { height, grade, frame, curve, ROAD, WALK, zoneAt } from './road.js';
 
 export const BOARDS = {
-  street: { name: 'Street Deck', top: 17, push: 4.6, drag: 0.0048, turn: 9, angle: 0.5, pop: 4.5, charge: 2.7, flip: 0.4, spin: 7.4, grind: 0.35, magnet: 0.95, len: 0.8, slide: 9 },
-  longboard: { name: 'Downhill Longboard', top: 25, push: 5.2, drag: 0.002, turn: 5.4, angle: 0.62, pop: 3.7, charge: 2.1, flip: 0.56, spin: 5.4, grind: 1.6, magnet: 0.65, len: 1.08, slide: 6.5 },
+  street: { name: 'Street Deck', top: 20, push: 7.2, drag: 0.0042, turn: 9, angle: 0.5, pop: 4.5, charge: 2.7, flip: 0.4, spin: 7.4, grind: 0.35, magnet: 0.95, len: 0.8, slide: 9 },
+  longboard: { name: 'Downhill Longboard', top: 29, push: 6.6, drag: 0.0021, turn: 5.4, angle: 0.62, pop: 3.7, charge: 2.1, flip: 0.56, spin: 5.4, grind: 1.6, magnet: 0.65, len: 1.08, slide: 6.5 },
 };
 export const TRICKS = {
   kickflip: { name: 'Kickflip', roll: 1, yaw: 0, pts: 100 }, heelflip: { name: 'Heelflip', roll: -1, yaw: 0, pts: 110 },
@@ -17,7 +17,7 @@ export class Rider {
   constructor(emit) { this.emit = emit; this.board = 'street'; this.stats = { ollies: 0, flips: 0, grabs: 0, spins: 0, grinds: 0, manuals: 0, slides: 0, bails: 0, landed: 0 }; this.reset(6); }
   get b() { return BOARDS[this.board]; }
   reset(d) {
-    Object.assign(this, { d, s: 2.2, y: height(d), vy: 0, v: 7, a: 0, steer: 0, lean: 0, state: 'ride', charge: 0, crouch: 0, tuck: 0, slide: 0, manual: 0, bal: 0, balV: 0, pushT: 0, yaw: 0, spinV: 0, spun: 0, trick: null, trickT: 0, roll: 0, byaw: 0, grab: 0, grabK: 0, done: [], rail: null, grindT: 0, grindKind: '', air: 0, bailT: 0, safe: 1.5, pitch: 0, kind: 'road', land: 0, gvy: 0, dist: 0, score: 0, combo: [], mult: 1, comboT: 0, sketchy: 0, loose: null });
+    Object.assign(this, { d, curbEnd: -1e9, s: 2.2, y: height(d), vy: 0, v: 10, a: 0, steer: 0, lean: 0, state: 'ride', charge: 0, crouch: 0, tuck: 0, slide: 0, manual: 0, bal: 0, balV: 0, pushT: 0, yaw: 0, spinV: 0, spun: 0, trick: null, trickT: 0, roll: 0, byaw: 0, grab: 0, grabK: 0, done: [], rail: null, grindT: 0, grindKind: '', air: 0, bailT: 0, safe: 1.5, pitch: 0, kind: 'road', land: 0, gvy: 0, dist: 0, score: 0, combo: [], mult: 1, comboT: 0, sketchy: 0, loose: null });
   }
   say(name, pts, kind = '') { this.emit('trick', { name, pts, kind }); this.combo.push(name); this.comboPts = (this.combo.length > 1 ? this.comboPts : 0) + pts; this.mult = Math.min(1 + Math.floor(this.combo.length / 2), 10); this.comboT = 2.4; }
   bank() { if (!this.combo.length) return; const p = Math.round(this.comboPts * this.mult); this.score += p; this.emit('bank', { pts: p, n: this.combo.length, mult: this.mult }); this.combo = []; this.comboPts = 0; this.mult = 1; }
@@ -81,7 +81,7 @@ export class Rider {
   lockRail(world, inp) {
     let best = null, bd = this.b.magnet;
     for (const c of world.near(this.d)) for (const r of c.rails) if (this.d > r.d0 - 0.15 && this.d < r.d1 - 0.6) { const h = height(this.d) + mix(r.h0, r.h1, (this.d - r.d0) / (r.d1 - r.d0)), ds = Math.abs(this.s - r.s); if (ds < bd && this.y < h + 0.22 && this.y > h - 0.32) { bd = ds; best = r; } }
-    if (!best && Math.abs(Math.abs(this.s) - ROAD) < 0.32 && this.lastOllie && Math.abs(this.a) < 0.3) { const h = height(this.d) + 0.17; if (this.y < h + 0.08 && this.vy < 0) best = { d0: this.d, d1: this.d + 13, s: ROAD * Math.sign(this.s), h0: 0.17, h1: 0.17, kind: 'curb' }; }
+    if (!best && Math.abs(Math.abs(this.s) - ROAD) < 0.32 && this.lastOllie && this.d > (this.curbEnd ?? -1e9) + 12 && Math.abs(this.a) < 0.3) { const h = height(this.d) + 0.17; if (this.y < h + 0.08 && this.vy < 0) best = { d0: this.d, d1: this.d + 13, s: ROAD * Math.sign(this.s), h0: 0.17, h1: 0.17, kind: 'curb' }; }
     if (!best || this.trick) return false;
     this.settle(false); this.state = 'grind'; this.rail = best; this.grindT = 0; this.stats.grinds++; this.lastOllie = 0;
     this.grindKind = Math.abs(inp.steer) > 0.4 ? 'Boardslide' : inp.push ? 'Nosegrind' : ['50-50 Grind', 'Boardslide', 'Nosegrind'][this.auto ? (Math.random() * 3) | 0 : 0]; this.grab = 0; this.charge = 0; this.emit('lock', { kind: best.kind }); return true;
@@ -90,7 +90,7 @@ export class Rider {
     const r = this.rail, arc = frame(this.d).arc; this.grindT += dt; this.v = Math.max(5, this.v - this.b.grind * dt); this.d += (this.v * dt) / arc; this.dist += this.v * dt; this.s += (r.s - this.s) * ease(22, dt); this.a *= 1 - ease(12, dt); this.spinV = 0; this.lean = Math.sin(this.grindT * 9) * 0.05;
     const t = clamp((this.d - r.d0) / (r.d1 - r.d0)), sl = (r.h1 - r.h0) / (r.d1 - r.d0); this.y = height(this.d) + mix(r.h0, r.h1, t); this.pitch += (sl - grade(this.d) - this.pitch) * ease(12, dt); this.comboT = 2.4;
     this.byaw += ((this.grindKind === 'Boardslide' ? 1.45 : 0) - this.byaw) * ease(14, dt); this.charge = inp.jump ? Math.min(1, this.charge + dt * 2.1) : this.charge;
-    const out = this.d >= r.d1, jump = !inp.jump && this.charge > 0; if (!out && !jump) return;
+    const out = this.d >= r.d1, jump = !inp.jump && this.charge > 0; if (!out && !jump) return; if (r.kind === 'curb') this.curbEnd = this.d;
     this.say(`${this.grindKind}${r.kind === 'handrail' ? ' (Handrail)' : r.kind === 'curb' ? ' (Curb)' : ''}`, Math.round(120 + this.grindT * 160)); const c = this.charge; this.charge = 0; this.byaw = 0; this.state = 'air'; this.air = 0; this.spun = 0; this.done = []; this.rail = null; this.vy = (sl - grade(this.d)) * this.v + (jump ? 0 : 1.2); this.prevG = -1e9;
     if (jump) { this.pop(c); }
     this.emit('unlock');
@@ -113,6 +113,6 @@ export class Rider {
     this.bailT += dt; const t = this.bailT; this.bailV *= Math.exp(-1.5 * dt); this.v = this.bailV; this.d += (this.bailV * dt) / frame(this.d).arc; this.s = clamp(this.s, -10.4, 10.4); this.vy -= G * dt; this.y += this.vy * dt; const gy = world.ground(this.d, this.s, this.y + 0.3).y;
     if (this.y < gy) { if (this.vy < -3) this.emit('thud', {}); this.y = gy; this.vy = Math.max(-this.vy * 0.25, 0); }
     const l = this.loose; l.v *= Math.exp(-0.5 * dt); l.x += l.v * dt; l.s *= 1 - dt; l.h += l.s * dt; l.vy -= 12 * dt; l.y = Math.max(0.06, l.y + l.vy * dt); if (l.y <= 0.06) l.vy = Math.abs(l.vy) * 0.35; l.a += dt * 9 * Math.exp(-t * 1.6);
-    if (t > 1.75) { this.state = 'ride'; this.safe = 2.4; this.v = 6.5; this.a = 0; this.vy = 0; this.pitch = 0; this.y = gy; this.yaw = 0; this.roll = this.byaw = this.steer = this.lean = this.charge = 0; this.loose = null; this.s = clamp(this.s, -6, 6); this.prevG = gy; this.emit('recover'); }
+    if (t > 1.75) { this.state = 'ride'; this.safe = 2.4; this.v = 9; this.a = 0; this.vy = 0; this.pitch = 0; this.y = gy; this.yaw = 0; this.roll = this.byaw = this.steer = this.lean = this.charge = 0; this.loose = null; this.s = clamp(this.s, -6, 6); this.prevG = gy; this.emit('recover'); }
   }
 }

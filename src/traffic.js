@@ -48,7 +48,7 @@ export class Traffic {
     for (const c of w.near(r.d, 1, 1)) {
       for (const o of c.solids) { const dx = Math.abs(r.d - o.d), ds = Math.abs(r.s - o.s), h = r.y - height(r.d);
         if (o.type === 'car' && !o.seen && r.d > o.d + o.hl) { o.seen = true; if (o.over) { this.count.carsJumped++; r.say('Car Clear', 200); } }
-        if (dx > o.hl + 0.16 || ds > o.hw + 0.14) continue; if (h > o.h - 0.36) { if (r.state === 'air') o.over = true; continue; } if (r.state === 'grind' || r.state === 'bail') continue;
+        if (dx > o.hl + 0.16 || ds > o.hw + 0.14) continue; if (h > o.h - (o.roof ? 0.55 : 0.36)) { if (r.state === 'air') o.over = true; continue; } if (r.state === 'grind' || r.state === 'bail') continue;
         if (o.type === 'ledge') { if (h < o.h - 0.4) { if (r.d < o.d - o.hl + 0.5 && ds < o.hw && r.bail('Clipped a ledge')) this.count.hits++; r.s = o.s + (Math.sign(r.s - o.s) || -1) * (o.hw + 0.15); } continue; }
         if (o.type === 'hydrant') { if (!o.open) { o.open = true; this.count.hydrantsBurst++; this.emit('burst', { o }); } }
         if (r.bail({ car: 'Parked car', hydrant: 'Hydrant!', barrier: 'Barrier', pole: 'Lamp post', dumpster: 'Dumpster', cart: 'Shopping cart', stop: 'Bus stop', bench: 'Bench' }[o.type] || 'Bail')) { this.count.hits++; this.emit('crash', {}); } }

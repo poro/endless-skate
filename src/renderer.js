@@ -54,7 +54,7 @@ export class Renderer {
   models_(p, v, eye, depth) {
     const gl = this.gl, rel = (q) => [q[0] - eye[0], q[1] - eye[1], q[2] - eye[2]], at = Math.floor(v.d / CH);
     set(gl, p, { uTime: v.time % 1000, uSway: 1 });
-    for (const c of v.world.live.values()) { if (depth && (c.i < at - 1 || c.i > at + 2)) continue; this.one(p, c.mesh, rel(c.o)); }
+    for (const c of v.world.live.values()) { if (depth && (c.i < at - 2 || c.i > at + 2)) continue; this.one(p, c.mesh, rel(c.o)); }
     for (const c of v.cars) if (!depth || Math.abs(c.d - v.d) < 90) this.one(p, this.models[c.type], rel(c.pos), c.M, c.tint);
     for (const c of v.cones) this.one(p, this.models.cone, rel(c.pos), c.M);
     this.one(p, this.dynMesh, rel(v.origin));
@@ -76,7 +76,7 @@ export class Renderer {
     let src = this.scene; this.bloom.forEach((t, i) => { use(gl, i ? prog.down : prog.bright, { uTex: src.tex, uT: [1 / src.w, 1 / src.h] }); this.full(t.fbo, t.w, t.h); src = t; });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = 5; i > 0; i--) { const a = this.bloom[i], t = this.bloom[i - 1]; use(gl, prog.up, { uTex: a.tex, uT: [0.6 / a.w, 0.6 / a.h] }); this.full(t.fbo, t.w, t.h); } gl.disable(gl.BLEND);
     const sf = dot(SUN, cam.fwd), sx = dot(SUN, cam.right) / (sf * tan * aspect), sy = dot(SUN, cam.up) / (sf * tan);
-    use(gl, prog.post, C, { uTex: this.scene.tex, uBloom: this.bloom[0].tex, uExp: pal.exp, uRush: v.rush, uAspect: aspect, uHit: v.hit, uSunUv: [sx * 0.5 + 0.5, sy * 0.5 + 0.5], uSunVis: sf > 0 ? clamp(1.8 - Math.max(Math.abs(sx), Math.abs(sy))) : 0 }); this.full(null, this.w, this.h);
+    use(gl, prog.post, C, { uTex: this.scene.tex, uBloom: this.bloom[0].tex, uSoft: this.bloom[3].tex, uExp: pal.exp, uRush: v.rush, uAspect: aspect, uHit: v.hit, uSunUv: [sx * 0.5 + 0.5, sy * 0.5 + 0.5], uSunVis: sf > 0 ? clamp(1.8 - Math.max(Math.abs(sx), Math.abs(sy))) : 0 }); this.full(null, this.w, this.h);
   }
 }
 export { frameMatrix };

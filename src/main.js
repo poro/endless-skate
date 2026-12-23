@@ -31,8 +31,8 @@ function boot() {
   const r = new Rider(emit), T = new Traffic(emit), inp = new Input($('view'), (code) => act(code));
   try { const b = Q.get('board') || localStorage.getItem('endless-skate-board'); if (BOARDS[b]) r.board = b; } catch {}
   const setBoard = (b) => { r.board = b; try { localStorage.setItem('endless-skate-board', b); } catch {} document.querySelectorAll('[data-board]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.board === b)); $('swap').textContent = BOARDS[b].name; };
-  const restart = (d = startD()) => { r.reset(d); T.reset(d); pilot.reset(); cam.reset(); fx.p.length = 0; W.update(d, true); };
-  const start = (m = 'play') => { snd.start(); mode = m; paused = false; document.body.dataset.state = m; if (m === 'play') { r.auto = false; restart(); $('view').focus?.(); } };
+  const restart = (d = mode === 'title' ? 420 : startD()) => { W.back = mode === 'title' ? 7 : 0; r.reset(d); T.reset(d); pilot.reset(); cam.reset(); fx.p.length = 0; W.update(d, true); };
+  const start = (m = 'play') => { snd.start(); mode = m; paused = false; document.body.dataset.state = m; if (m === 'play') { r.auto = false; $('view').focus?.(); } restart(); };
   const mute = () => { snd.mute(!snd.muted); $('mute').textContent = snd.muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', snd.muted); };
   const pause = (v = !paused) => { if (mode === 'title') return; paused = v; $('paused').hidden = !v; if (snd.c) v ? snd.c.suspend() : snd.c.resume(); };
   const act = (c) => { if (mode === 'demo') snd.start(); if (c === 'KeyM') setBoard(r.board === 'street' ? 'longboard' : 'street'); else if (c === 'KeyN') mute(); else if (c === 'KeyP' || c === 'Escape') pause(); else if (c === 'KeyR' && mode !== 'title') { pause(false); restart(); } else if ((c === 'Enter' || c === 'Space') && mode === 'title' && !document.activeElement?.closest?.('button')) start(); else if (c === 'Enter' && mode === 'demo') start(); };
@@ -68,13 +68,13 @@ function boot() {
     hud.update(r, zoneAt(r.d));
   }
   function loop(now) {
-    const ms = now - last; last = now; const dt = Math.min(ms / 1000, 0.1);
+    const ms = Math.max(now - last, 0.5); last = now; const dt = Math.min(ms / 1000, 0.1);
     try { if (!paused) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 12) { step(1 / 120); acc -= 1 / 120; } if (n > 12) acc = 0; W.update(r.d); snd.frame(dt, r, zoneAt(r.d), time); draw.dt = dt; draw(); frames++; if (R.quality > 0.5) R.adapt(ms); } } catch (e) { errs.push(String(e.stack || e)); console.error(e); if (errs.length > 3) return fail(e); }
     requestAnimationFrame(loop);
   }
   window.__ES = { rider: r, world: W, traffic: T, renderer: R, cam, pilot, boards: BOARDS, errors: errs, start, restart, setBoard, input: inp, get state() { return { mode, paused, rider: r.state, d: r.d, s: r.s, speed: r.v, score: r.score, dist: r.dist, frames, time }; }, get zone() { return ZONES[zoneAt(r.d)].id; }, get board() { return r.board; }, get encounters() { return T.count; }, get tricks() { return r.stats; }, glError: () => R.gl.getError(),
     /** Advance the simulation without drawing, for tests. */
-    sim(sec) { for (let i = 0; i < sec * 120; i++) { step(1 / 120); if (i % 20 === 0) W.update(r.d); } W.update(r.d, true); }, draw };
+    sim(sec) { for (let i = 0; i < sec * 120; i++) { step(1 / 120); if (i % 20 === 0) W.update(r.d); } W.update(r.d, true); cam.reset(); }, draw };
   R.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
   requestAnimationFrame(loop);
 }

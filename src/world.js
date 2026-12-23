@@ -9,13 +9,13 @@ export const CH = 40, AHEAD = 11;
 const rampH = (r, d) => { const t = d - r.d0; if (t < 0 || t > r.up + r.flat + r.down) return 0; if (t < r.up) { const p = t / r.up; return r.h * (r.down ? p : p * (0.5 + 0.5 * p)); } if (t < r.up + r.flat) return r.h; return r.h * (1 - (t - r.up - r.flat) / r.down); };
 
 export class World {
-  constructor(gl) { this.gl = gl; this.live = new Map(); this.b = new Builder(60000, 120000); }
+  constructor(gl) { this.gl = gl; this.back = 0; this.live = new Map(); this.b = new Builder(60000, 120000); }
   reset() { for (const c of this.live.values()) this.free(c); this.live.clear(); }
   free(c) { const gl = this.gl; gl.deleteVertexArray(c.mesh.vao); c.mesh.buffers.forEach((x) => gl.deleteBuffer(x)); gl.deleteBuffer(c.mesh.ibo); }
   update(d, all = false) {
     const at = Math.floor(d / CH);
-    for (const [i, c] of this.live) if (i < at - 1 || i > at + AHEAD + 1) { this.free(c); this.live.delete(i); }
-    for (let i = at - 1; i <= at + AHEAD; i++) if (!this.live.has(i)) { this.live.set(i, this.make(i)); if (!all) break; }
+    for (const [i, c] of this.live) if (i < at - 1 - this.back || i > at + AHEAD + 1) { this.free(c); this.live.delete(i); }
+    for (let i = at - 1 - this.back; i <= at + AHEAD - this.back; i++) if (!this.live.has(i)) { this.live.set(i, this.make(i)); if (!all) break; }
   }
   *near(d, back = 1, ahead = 1) { const at = Math.floor(d / CH); for (let i = at - back; i <= at + ahead; i++) { const c = this.live.get(i); if (c) yield c; } }
   /** Height of whatever is rideable at (d, s) for something currently at height y. */
@@ -87,7 +87,7 @@ export class World {
         if (x < 0.36) { pipe(a, 24, k); ledge(a + 4, 8, s - k * 0.4, 0.45); } else if (x < 0.62) funbox(a + 6, s); else if (x < 0.8) { ledge(a + 2, 12, s, 0.5, 1); rail(a + 21, 8, s, 0.5); } else { const e = kicker(a, s, 1.2, 3.6, 1.5, 'bank'); ledge(e + 7, 9, s, 0.55, 1); }
       }
       // Sidewalk life.
-      const q = d0 + 8 + r() * 24; if (r() < 0.42 && !c.ramps.some((p) => p.pipe && p.side === k)) hydrant(q, k * 7.75, r() < 0.45);
+      let q = d0 + 8 + r() * 24; if (Math.abs(mod(q, 30) - 15) < 2.5) q += 5; if (r() < 0.42 && !c.ramps.some((p) => p.pipe && p.side === k)) hydrant(q, k * 7.75, r() < 0.45);
       if (z === 1 && r() < 0.4) { put(d0 + 24, k * 9.7, CURB); if (k < 0) b.R = b.R.map((v) => -v); P.busStop(b); solid(d0 + 24, k * 9.8, 1.9, 0.75, 2.5, 'stop'); }
       if (z > 1 && r() < 0.5) { const e = d0 + 13; if (!c.ramps.some((p) => p.pipe && p.side === k)) { put(e, k * 9.9, CURB); P.bench(b); solid(e, k * 9.9, 1, 0.28, 0.5, 'bench', true); } }
     }

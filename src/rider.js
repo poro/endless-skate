@@ -3,8 +3,8 @@ import { clamp, mix, ease, wrapPi, rand, TAU } from './math.js';
 import { height, grade, frame, curve, ROAD, WALK, zoneAt } from './road.js';
 
 export const BOARDS = {
-  street: { name: 'Street Deck', top: 17, push: 4.6, drag: 0.0105, turn: 9, angle: 0.5, pop: 4.5, charge: 2.7, flip: 0.4, spin: 7.4, grind: 0.35, magnet: 0.95, len: 0.8, slide: 9 },
-  longboard: { name: 'Downhill Longboard', top: 25, push: 5.2, drag: 0.0048, turn: 4.6, angle: 0.62, pop: 3.7, charge: 2.1, flip: 0.56, spin: 5.4, grind: 1.6, magnet: 0.65, len: 1.08, slide: 6.5 },
+  street: { name: 'Street Deck', top: 17, push: 4.6, drag: 0.0048, turn: 9, angle: 0.5, pop: 4.5, charge: 2.7, flip: 0.4, spin: 7.4, grind: 0.35, magnet: 0.95, len: 0.8, slide: 9 },
+  longboard: { name: 'Downhill Longboard', top: 25, push: 5.2, drag: 0.002, turn: 5.4, angle: 0.62, pop: 3.7, charge: 2.1, flip: 0.56, spin: 5.4, grind: 1.6, magnet: 0.65, len: 1.08, slide: 6.5 },
 };
 export const TRICKS = {
   kickflip: { name: 'Kickflip', roll: 1, yaw: 0, pts: 100 }, heelflip: { name: 'Heelflip', roll: -1, yaw: 0, pts: 110 },
@@ -25,9 +25,9 @@ export class Rider {
     if (this.state === 'bail' || this.safe > 0) return false;
     this.stats.bails++; this.combo = []; this.comboPts = 0; this.mult = 1; this.state = 'bail'; this.bailT = 0; this.bailV = Math.max(this.v, 4); this.vy = Math.max(2.6, -grade(this.d) * this.v + 3.2); this.rail = null; this.trick = null; this.grab = 0; this.manual = 0;
     this.loose = { x: 0, h: 0, v: rand(2.5, 4), s: rand(-1.8, 1.8), a: 0, y: 0.2, vy: 3.5 };
-    this.emit('bail', { why }); return true;
+    (this.whys ||= {})[why] = (this.whys[why] || 0) + 1; this.emit('bail', { why }); return true;
   }
-  pop(c, extra = 0) { this.vy = (this.state === 'grind' ? 0 : -grade(this.d) * this.v) + this.b.pop + this.b.charge * c + extra; this.state = 'air'; this.air = 0; this.spun = 0; this.done = []; this.rail = null; this.manual = 0; this.lastOllie = 1; this.stats.ollies++; this.emit('pop', { c }); }
+  pop(c, extra = 0) { const base = this.state === 'grind' ? 0 : -grade(this.d) * this.v, ramp = this.state === 'ride' ? clamp(this.vy - base, 0, 9) : 0; if (ramp > 1.2) this.fromRamp = this.kind; this.vy = base + ramp + (this.b.pop + this.b.charge * c) * (ramp > 1.2 ? 0.5 : 1) + extra; this.state = 'air'; this.air = 0; this.spun = 0; this.done = []; this.rail = null; this.manual = 0; this.lastOllie = 1; this.stats.ollies++; this.emit('pop', { c }); }
   /** Start an air trick if the board is free. */
   start(k) { const t = TRICKS[k]; if (this.state !== 'air' || !t || this.trick) return; if (t.grab) { if (!this.grab) { this.grab = t.grab; this.grabT = 0; this.stats.grabs++; this.done.push([t.name, t.pts]); } return; } if (this.grab) return; this.trick = t; this.trickT = 0; this.emit('flip'); }
 
@@ -42,9 +42,9 @@ export class Rider {
       const sliding = inp.brake && this.v > 3; this.slide += ((sliding ? 1 : 0) - this.slide) * ease(b.slide, dt);
       this.slideDir = Math.abs(this.steer) > 0.1 ? Math.sign(this.steer) : this.slideDir || 1;
       if (sliding && !this.sliding) { this.stats.slides++; this.slideT = 0; } if (sliding) { this.slideT += dt; if (this.slideT > 0.9 && !this.slidPaid) { this.slidPaid = 1; this.say('Power Slide', 60); } } else this.slidPaid = 0; this.sliding = sliding;
-      const rough = this.kind === 'walk' ? 0.5 : 0; let acc = 9.8 * g * 0.95 - b.drag * this.v * this.v * (inp.push ? 0.8 : 1) - 0.32 - rough;
-      if (inp.push && !sliding && this.v < b.top * 0.62) acc += b.push * (1 - this.v / (b.top * 0.62)) + 0.6; if (this.v < 6 && !sliding) acc += 3.2; if (sliding) acc -= this.board === 'longboard' ? 6.5 : 8.5;
-      this.pushing = inp.push && !sliding && this.v < b.top * 0.6 && !this.manual; this.pushT = this.pushing ? this.pushT + dt * 1.55 : 0; this.tuck += ((inp.push && !this.pushing ? 1 : 0) - this.tuck) * ease(5, dt);
+      const rough = this.kind === 'walk' ? 0.5 : 0; let acc = 9.8 * g * 0.95 - b.drag * this.v * this.v * (inp.push ? 0.6 : 1) - 0.32 - rough;
+      if (inp.push && !sliding && this.v < b.top * 0.7) acc += b.push * (1 - this.v / (b.top * 0.7)) + 0.6; if (this.v < 6 && !sliding) acc += 3.2; if (sliding) acc -= this.board === 'longboard' ? 6.5 : 8.5;
+      this.pushing = inp.push && !sliding && this.v < b.top * 0.68 && !this.manual; this.pushT = this.pushing ? this.pushT + dt * 1.55 : 0; this.tuck += ((inp.push && !this.pushing ? 1 : 0) - this.tuck) * ease(5, dt);
       this.v = clamp(this.v + acc * dt, sliding ? 1.5 : 2.5, b.top);
       const target = this.steer * b.angle * (1 + this.slide * 0.45); this.a += (target - this.a) * ease(b.turn * 0.8, dt); this.lean += (this.steer * (0.24 + 0.022 * this.v) * (this.board === 'longboard' ? 1.25 : 0.95) - this.lean) * ease(7, dt);
       // Manual balance: the needle drifts and steering against it brings it back.

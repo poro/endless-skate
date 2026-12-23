@@ -64,7 +64,7 @@ export class World {
         if (z < 3 || k < 0) { put(d0 + 20 - k * 2.3, k * 16.5, 0.05, 1, Math.PI); P.vehicle(b, r() < 0.4 && z ? 'cab' : 'sedan', z && r() < 0.4 ? [0.95, 0.52, 0.02] : P.PAINT[(r() * 9) | 0]); } }
       if (r() < 0.6) cones(d0 + 30, 4.5, 3, 0.8);
     } else for (const k of [1, -1]) {
-      // One feature group per kerb lane: s is the lane centre.
+      // One feature group per curb lane: s is the lane centre.
       const s = k * 5.3, a = d0 + 3 + r() * 4, x = r(), wild = d0 < 60 && d0 >= 0 ? 0 : 1;
       if (!wild) { if (k > 0) ledge(d0 + 30, 7, 5.2, 0.42); else park(a + 20, s - 0.3); }
       else if (z === 0) {
@@ -88,7 +88,7 @@ export class World {
       }
       // Sidewalk life.
       let q = d0 + 8 + r() * 24; if (Math.abs(mod(q, 30) - 15) < 2.5) q += 5; if (r() < 0.42 && !c.ramps.some((p) => p.pipe && p.side === k)) hydrant(q, k * 7.75, r() < 0.45);
-      if (z === 1 && r() < 0.4) { put(d0 + 24, k * 9.7, CURB); if (k < 0) b.R = b.R.map((v) => -v); P.busStop(b); solid(d0 + 24, k * 9.8, 1.9, 0.75, 2.5, 'stop'); }
+      if (z === 1 && r() < 0.4) { put(d0 + 24, k * 9.7, CURB); if (k < 0) b.R = b.R.map((v) => -v); P.busStop(b); put(d0 + 24, k * 9.7, CURB); P.sign(b, 'BUS', 0, 2.95, -1.9, 0.11, [0.3, 0.7, 1], 2, 0); solid(d0 + 24, k * 9.8, 1.9, 0.75, 2.5, 'stop'); }
       if (z > 1 && r() < 0.5) { const e = d0 + 13; if (!c.ramps.some((p) => p.pipe && p.side === k)) { put(e, k * 9.9, CURB); P.bench(b); solid(e, k * 9.9, 1, 0.28, 0.5, 'bench', true); } }
     }
     if (z === 0 && !cross && i % 3 === 0) { c.ramps.push({ d0: d0 + 1, up: 0.7, flat: 0.5, down: 0.7, s: 0, hw: 6.6, h: 0.11, kind: 'bump' }); const q = c.ramps[c.ramps.length - 1]; strip(d0 + 1, d0 + 2.9, (x) => rampH(q, x) + 0.012, -6.6, 6.6, [0.09, 0.09, 0.095], 0, 6); for (let e = -5; e < 6; e += 2) strip(d0 + 1.1, d0 + 1.7, (x) => rampH(q, x) + 0.02, e - 0.4, e + 0.4, [0.75, 0.6, 0.1], 0, 3, false); }

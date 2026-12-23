@@ -145,7 +145,7 @@ void main(){
   if (spec>0.){ vec3 H = normalize(uSun-V); c += uSunCol*spec*gloss*pow(max(dot(N,H),0.),mix(12.,500.,gloss*gloss))*sh*step(0.,nl)*.55; }
   if (refl>0.){ vec3 R = reflect(V,normalize(N+vec3(nf.r-.5,0.,nf.g-.5)*.08)); c += skyGrad(vec3(R.x,abs(R.y),R.z))*refl*pow(1.-max(dot(-V,N),0.),3.); }
   if (ground){
-    // Street lamps stand every 30 m on both kerbs; their pools are analytic.
+    // Street lamps stand every 30 m on both curbs; their pools are analytic.
     if (uLamp>.02 && (m==1||m==2)){ vec2 q = vec2(abs(u.x)-6.2,mod(u.y,30.)-15.); c += a*vec3(1.5,.92,.46)*uLamp*3.*exp(-dot(q,q)*.045); }
     vec2 b = vP.xz-uBlob.xz; c *= 1.-.45*uBlob.w*exp(-dot(b,b)*3.2);
   }

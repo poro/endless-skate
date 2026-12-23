@@ -1,4 +1,4 @@
-// Every sound is synthesised: rolling urethane, wood pops, grind scrape, horns, city air, chimes.
+// Every sound is synthesized: rolling urethane, wood pops, grind scrape, horns, city air, chimes.
 import { clamp } from './math.js';
 export class Sound {
   constructor() { this.muted = false; }

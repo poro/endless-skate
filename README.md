@@ -1,6 +1,6 @@
 # Endless Skate
 
-A 3D endless downhill skateboarding game that runs in the browser. There is no engine, no dependency, no asset file and no build step: plain ES modules, hand-written WebGL2 shaders, procedural geometry and synthesised sound.
+A 3D endless downhill skateboarding game that runs in the browser. There is no engine, no dependency, no asset file and no build step: plain ES modules, hand-written WebGL2 shaders, procedural geometry and synthesized sound.
 
 ## Run it
 
@@ -18,7 +18,7 @@ The street is generated in 40 m chunks and loops through four zones, 720 m each,
 | Zone | What is there |
 | --- | --- |
 | Suburban Hills | Houses, lawns, driveways, picket fences, mailboxes, sprinklers, speed bumps, parked cars |
-| Strip Mall District | Shops with awnings, car parks, dumpsters, trolleys, bus stops, loading-dock ramps |
+| Strip Mall District | Shops with awnings, parking lots, dumpsters, shopping carts, bus stops, loading-dock ramps |
 | Downtown | Towers, neon, stair sets with handrails, barriers, cones, cabs, buses, steaming grates |
 | Sunset Waterfront | Quarter-pipes, funboxes, ledges, palms, overpasses, a suspension bridge over the bay |
 
@@ -46,13 +46,13 @@ The street is generated in 40 m chunks and loops through four zones, 720 m each,
 | F or Shift | Hold for a manual, steer to balance |
 | M, R, N, P | Switch board, restart, sound, pause |
 
-To grind, land on a rail, ledge, handrail or kerb. Hold W for a nosegrind or a direction for a boardslide.
+To grind, land on a rail, ledge, handrail or curb. Hold W for a nosegrind or a direction for a boardslide.
 
 On a phone, drag to steer, swipe up to ollie and swipe in the air for flips. There are buttons for the rest.
 
 ## Scoring
 
-Tricks, grinds, manuals, close calls with cars and clean passes of pedestrians all add to a combo. Keep it going to raise the multiplier; it banks when the timer runs out. A bail loses the combo and your speed, and you are rolling again in under two seconds. The best score is kept in `localStorage`.
+Tricks, grinds, manuals, close calls with cars and clean passes of pedestrians all add to a combo. Keep it going to raise the multiplier. It banks when the timer runs out. A bail loses the combo and your speed, and you are rolling again in under two seconds. The best score is kept in `localStorage`.
 
 ## Demo mode
 

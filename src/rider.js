@@ -91,7 +91,7 @@ export class Rider {
     const t = clamp((this.d - r.d0) / (r.d1 - r.d0)), sl = (r.h1 - r.h0) / (r.d1 - r.d0); this.y = height(this.d) + mix(r.h0, r.h1, t); this.pitch += (sl - grade(this.d) - this.pitch) * ease(12, dt); this.comboT = 2.4;
     this.byaw += ((this.grindKind === 'Boardslide' ? 1.45 : 0) - this.byaw) * ease(14, dt); this.charge = inp.jump ? Math.min(1, this.charge + dt * 2.1) : this.charge;
     const out = this.d >= r.d1, jump = !inp.jump && this.charge > 0; if (!out && !jump) return; if (r.kind === 'curb') this.curbEnd = this.d;
-    this.say(`${this.grindKind}${r.kind === 'handrail' ? ' (Handrail)' : r.kind === 'curb' ? ' (Curb)' : ''}`, Math.round(120 + this.grindT * 160)); const c = this.charge; this.charge = 0; this.byaw = 0; this.state = 'air'; this.air = 0; this.spun = 0; this.done = []; this.rail = null; this.vy = (sl - grade(this.d)) * this.v + (jump ? 0 : 1.2); this.prevG = -1e9;
+    this.say(`${this.grindKind}${r.kind === 'handrail' ? ' (Handrail)' : r.kind === 'curb' ? ' (Curb)' : ''}`, Math.round(120 + this.grindT * 160)); const c = this.charge; this.charge = 0; this.byaw = 0; this.state = 'air'; this.air = 0; this.spun = 0; this.done = []; this.rail = null; this.vy = (sl - grade(this.d)) * this.v + (jump ? 0 : 1.2); this.prevG = -1e9; this.a = this.steer * 0.3; // lean off the rail to hop clear
     if (jump) { this.pop(c); }
     this.emit('unlock');
   }

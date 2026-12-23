@@ -21,6 +21,8 @@ export class Autopilot {
   /** Shared by the real rider and the look-ahead: what to press for a plan. */
   steer(p, s, a, air) { return air ? clamp((p.s - s) * 1.3 - a * 2.4, -1, 1) : clamp((p.s - s) * 0.95 - a * 1.6, -1, 1); }
   held(p, d, v) { return p.rel !== undefined && d < p.rel && d > p.rel - v * HOLD; }
+  /** Hold to pop off a rail at p.out, a fraction of the way along it. */
+  leave(p, q, d, v) { if (!p.out) return false; const at = mix(q.d0, q.d1, p.out) - 0.1 * v; return d < at && d > at - 0.3 * v; }
   /** Look ahead. Returns { hit: seconds until trouble or 0, near, land, lock, over, air }. */
   roll(r, p, H, w, T = 2.7, brake = false) {
     const b = r.b, o = { hit: 0, near: 0, land: 0, lock: null, over: 0, air: 0, soft: 0 }; let { d, s, y, vy, v, a, steer, state, charge, rail, air } = r, ollie = r.lastOllie, pg = r.prevG, kind = r.kind;
@@ -28,9 +30,10 @@ export class Autopilot {
     for (let t = DT; t < T; t += DT) {
       const g = grade(d), arc = frame(d).arc;
       if (state === 'grind') {
-        v = Math.max(5, v - b.grind * DT); d += (v * DT) / arc; s += (rail.s - s) * ease(22, DT); a = 0; const k = clamp((d - rail.d0) / (rail.d1 - rail.d0)); y = height(d) + mix(rail.h0, rail.h1, k);
-        const go = p.off && (rail.d1 - d) / v < 0.1; if (d < rail.d1 && !go) continue;
-        const sl = (rail.h1 - rail.h0) / (rail.d1 - rail.d0); vy = (sl - g) * v + 1.2; if (go) vy = b.pop + b.charge * 0.6; state = 'air'; air = 0; rail = null; pg = -1e9; ollie = go ? 1 : 0; continue;
+        v = Math.max(5, v - b.grind * DT); d += (v * DT) / arc; s += (rail.s - s) * ease(22, DT); steer += (this.steer(p, s, 0, false) - steer) * ease(b.turn, DT); a = 0; const k = clamp((d - rail.d0) / (rail.d1 - rail.d0)); y = height(d) + mix(rail.h0, rail.h1, k);
+        const on = this.leave(p, rail, d, v), go = !on && charge > 0; if (on) charge = Math.min(1, charge + DT * 2.1);
+        if (d < rail.d1 && !go) { for (const q of H) if (q.kind === 4 && Math.abs(d - q.d - q.v * t) < q.hl + 0.4 + 0.3 * t && Math.abs(s - q.s - q.vs * t) < q.hw + 0.3) { o.hit = t; return o; } continue; }
+        const sl = (rail.h1 - rail.h0) / (rail.d1 - rail.d0); vy = (sl - g) * v + 1.2; if (go) vy = -g * v + b.pop + b.charge * charge; charge = 0; a = steer * 0.3; state = 'air'; air = 0; rail = null; pg = -1e9; ollie = go ? 1 : 0; continue;
       }
       steer += (this.steer(p, s, a, state === 'air') - steer) * ease(b.turn, DT);
       if (state === 'ride') {
@@ -75,20 +78,21 @@ export class Autopilot {
   hunt(r, H, w) {
     const v = r.v, ok = (p, need) => { const q = this.roll(r, p, H, w, Math.min(5.2, 2.6 + Math.max(0, (p.end || r.d) - r.d) / v)); if (q.hit || q.soft || !need(q)) return null;
       // Only commit when a little slower or faster still comes down clean.
-      for (const k of [0.95, 1.04]) { const e = Object.create(r, { v: { value: v * k, writable: true } }), z = this.roll(e, p, H, w, Math.min(4.6, 2.4 + Math.max(0, (p.end || r.d) - r.d) / v)); if (z.hit || !need(z)) return null; } return q; }, G2 = [];
+      for (const k of [0.95, 1.04]) { const e = Object.create(r, { v: { value: v * k, writable: true } }), z = this.roll(e, p, H, w, Math.min(4.6, 2.4 + Math.max(0, (p.end || r.d) - r.d) / v)); if (z.hit) return null; } return q; }, G2 = [];
     for (const c of w.near(r.d, 0, 1)) {
       for (const q of c.rails) G2.push({ key: q, s: q.s, d: q.d0, end: q.d1, rail: q });
       for (const q of c.ramps) if (['kicker', 'dock', 'bank'].includes(q.kind) && !q.flat) G2.push({ key: q, s: q.s, d: q.d0, end: q.d0 + q.up, ramp: q });
     }
     G2.sort((a, b) => a.d - b.d);
     for (const g of G2) {
-      const x = g.d - r.d; if (x < 5 || x > 36 || this.used.has(g.key) || Math.abs(g.s - r.s) > x * 0.3 + 0.3) continue;
-      const tries = g.rail ? [0.5, 0.42, 0.6, 0.34, 0.7].map((k) => ({ rel: g.d - v * k, off: k !== 0.42 })) : [{ rel: g.end - 0.35 }, {}];
+      const x = g.d - r.d; if (x < 5 || x > 36 || this.used.has(g.key) || Math.abs(g.s - r.s) > x * 0.36 + 0.3) continue;
+      const tries = g.rail ? [0.5, 0.42, 0.6, 0.34, 0.7].map((k) => ({ rel: g.d - v * k, out: k === 0.42 ? 0 : 1 })) : [{ rel: g.end - 0.35 }, {}];
       for (const t of tries) { const p = { s: clamp(g.s, -6.2, 6.2), end: g.end, goal: g, ...t }; if (g.rail) p.s = g.s; const q = ok(p, (q) => (g.rail ? q.lock === g.rail : q.air > 0)); if (q) { this.goal = g; return p; } }
     }
     if (this.leap <= 0) for (const h of H) if (h.kind === 3 && h.v < 0 && h.h < 1.8 && h.d > r.d + 20) for (const k of [0.44, 0.52]) {
       const t = (h.d - r.d) / (v - h.v); if (t < 1 || t > 2.6) continue; const p = { s: h.s, rel: r.d + v * (t - k), end: r.d + v * t, leap: 1 }; if (ok(p, (q) => q.over)) { this.leap = 14 + Math.random() * 10; return p; } }
-    if (this.idle <= 0 && Math.abs(r.a) < 0.15) { const p = { s: this.plan.s, rel: r.d + v * (HOLD + 0.03), end: r.d + v * 0.6 }; if (ok(p, (q) => q.land > 0 && q.land < 2.2)) return p; }
+    const soon = G2.some((g) => g.rail && !this.used.has(g.key) && g.d - r.d > 5 && g.d - r.d < 34 && Math.abs(g.s - r.s) < 7);
+    if (this.idle <= 0 && !soon && Math.abs(r.a) < 0.15) { const p = { s: this.plan.s, rel: r.d + v * (HOLD + 0.03), end: r.d + v * 0.6 }; if (ok(p, (q) => q.land > 0 && q.land < 2.2)) return p; }
     return null;
   }
   read(r, w, tr, dt) {
@@ -97,7 +101,7 @@ export class Autopilot {
     const air = r.state === 'air', grind = r.state === 'grind'; if (this.was !== r.state) { this.was = r.state; this.think = 0; }
     if (this.think <= 0) {
       this.think = air ? 0.06 : 0.09; const H = this.hazards(r, w, tr);
-      if (grind) { const on = this.line(r, H, w, 3, { off: r.v > 9 && r.rail.kind !== 'curb' }), no = this.line(r, H, w, 3, { off: false }); this.plan = (on.q.hit && !no.q.hit ? no : on).p; this.goal = null; this.idle = 0.5; }
+      if (grind) { let b = null; for (const out of r.rail.kind === 'curb' ? [0, 0.6] : [1, 0, 0.8, 0.6, 0.4]) { const c = this.line(r, H, w, 3, { out }); if (!b || c.c < b.c - 8) b = c; if (!b.q.hit) break; } this.plan = b.p; this.dbg = b.q; this.goal = null; this.idle = 0.5; }
       else if (air) { const keep = this.goal && this.goal.rail && this.roll(r, this.plan, H, w, 2.6); if (keep && !keep.hit && keep.lock) this.left = 0; else { const b = this.line(r, H, w, 2.6); this.plan = { ...b.p, goal: this.goal }; this.dbg = b.q; this.left = b.q.lock ? 0 : b.q.land; } }
       else {
         let p = this.plan; const live = p.rel !== undefined && (p.rel > r.d || r.charge > 0) || (p.end && p.end > r.d); if (live) { const q = this.roll(r, p, H, w, 2.8); if (q.hit) p = this.plan = { s: r.s }; }
@@ -127,7 +131,7 @@ export class Autopilot {
       if (this.spin && Math.abs(r.spun) < Math.PI * 0.7 && left > 0.16) o.spin = this.spin; else this.spin = 0; o.grab = left > 0.3; return o;
     }
     this.picked = false; this.spin = 0;
-    if (grind) { const left = (r.rail.d1 - r.d) / r.v; o.jump = !!p.off && left < 0.38 && left > 0.09; return o; }
+    if (grind) { o.jump = this.leave(p, r.rail, r.d, r.v); return o; }
     o.jump = this.held(p, r.d, r.v);
     if (this.man > 0) { this.man -= dt; if (Math.abs(r.bal) > 0.6) this.man = 0; o.manual = this.man > 0; if (r.manual) o.steer = clamp(r.bal * 2.4 + r.balV * 1.3, -1, 1); }
     else if (this.slide > 0) { this.slide = Math.max(0, this.slide - dt); o.brake = this.slide > 0 && r.v > 8; }

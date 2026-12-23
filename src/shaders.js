@@ -183,8 +183,8 @@ export const POST_FS = HEAD + `in vec2 vUv; out vec4 o; uniform sampler2D uTex,u
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 void main(){
   vec2 q = vUv-.5; float r2 = dot(q,q); vec3 c = texture(uTex,vUv).rgb;
-  float k = uRush*smoothstep(.06,.42,r2)*.05;
-  if (k>.0005){ float w = 1.; for(int i=1;i<6;i++){ c += texture(uTex,vUv-q*k*float(i)).rgb; w += 1.; } c /= w; }
+  float k = uRush*smoothstep(.06,.42,r2)*.042;
+  if (k>.0005){ float w = 1., j = fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); for(int i=0;i<8;i++){ c += texture(uTex,vUv-q*k*(float(i)+j)*.62).rgb; w += 1.; } c /= w; }
   c += texture(uBloom,vUv).rgb*.16;
   if (uSunVis>.01){ vec2 st = (uSunUv-vUv)/14.; vec2 p = vUv; float s = 0.; for(int i=0;i<12;i++){ p += st; vec3 b = texture(uSoft,p).rgb; s += dot(b,vec3(.3))*(1.-float(i)/14.); } c += uSunCol*min(s,3.)*.007*uSunVis; }
   c = aces(c*uExp); c = pow(c,vec3(1./2.2));

@@ -26,7 +26,7 @@ The street is generated in 40 m chunks and loops through four zones, 720 m each,
 
 | | Street Deck | Downhill Longboard |
 | --- | --- | --- |
-| Top speed | 61 km/h | 90 km/h |
+| Top speed | 72 km/h | 104 km/h |
 | Pop and flips | High pop, fast flips and spins | Lower pop, slower flips |
 | Steering | Quick and tight | Slow to turn in, deeper carve, longer slides |
 | Grinds | Keeps its speed, locks on easily | Scrubs speed, needs a closer landing |
@@ -56,7 +56,7 @@ Tricks, grinds, manuals, close calls with cars and clean passes of pedestrians a
 
 ## Demo mode
 
-- `?demo` lets the autopilot skate.
+- `?demo` lets the autopilot skate. It rolls the physics a few seconds ahead before committing to a line, jump or rail.
 - `?demo&zone=suburbs|strip|downtown|waterfront` starts in a zone.
 - `?demo&cycle` jumps to the next zone every 25 seconds.
 - `?board=street|longboard` picks the board.

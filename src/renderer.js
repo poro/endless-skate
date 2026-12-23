@@ -4,6 +4,7 @@ import * as S from './shaders.js';
 import { Builder } from './builder.js';
 import { vehicle, cone, DIM } from './props.js';
 import { CH } from './world.js';
+import { frame, world } from './road.js';
 import { perspective, viewMatrix, mulMat, dot, cross, norm, clamp, frameMatrix, IDENT, hash, mix } from './math.js';
 const MAXFX = 2600;
 
@@ -66,8 +67,14 @@ export class Renderer {
     const sR = norm(cross([0, 1, 0], SUN)), sU = cross(SUN, sR), Rd = 52, Dp = 150, texel = (2 * Rd) / this.sn, SM = new Float32Array(16), fl = Math.hypot(cam.fwd[0], cam.fwd[2]) || 1, fo = [v.origin[0] + (cam.fwd[0] / fl) * 34, v.origin[1] - 2, v.origin[2] + (cam.fwd[2] / fl) * 34];
     [sR, sU, SUN].forEach((ax, r) => { const c = dot(ax, fo), sn = r < 2 ? Math.round(c / texel) * texel : c, k = r < 2 ? 1 / Rd : -1 / Dp; for (let i = 0; i < 3; i++) SM[i * 4 + r] = ax[i] * k; SM[12 + r] = (dot(ax, eye) - sn) * k; }); SM[15] = 1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadow.fbo); gl.viewport(0, 0, this.sn, this.sn); gl.clear(gl.DEPTH_BUFFER_BIT); use(gl, prog.depth, { uVP: SM }); this.models_(prog.depth, v, eye, true);
-    const C = { uVP: VP, uTime: v.time % 1000, uNoise: this.noise, uSun: SUN, uSunCol: pal.sun, uAmb: pal.amb, uZen: pal.zen, uHor: pal.hor, uGlow: pal.glow, uFog: pal.fog, uCity: pal.city, uCloud: pal.cloud, uLamp: pal.lamp, uShadow: this.shadow.tex, uShadowM: SM, uTexel: 1 / this.sn, uEnd: 432, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: [tan * aspect, tan], uBlob: v.blob };
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms); gl.viewport(0, 0, this.w, this.h); gl.clear(gl.DEPTH_BUFFER_BIT); use(gl, prog.model, C); this.models_(prog.model, v, eye, false);
+    // Nearest things standing on the ground, for analytic contact shade.
+    const occ = [], add = (p, T, w, l, k, r) => { const x = p[0] - eye[0], z = p[2] - eye[2], q = x * cam.fwd[0] + z * cam.fwd[2]; if (q > -7 && q < 75) occ.push([q, x, z, w, l, T[0], T[1], k, r]); };
+    for (const c of v.cars) add(c.pos, [c.F[0], c.F[2]], c.W - 0.12, c.L - 0.15, 0.86, 0.55);
+    for (const c of v.world.near(v.d, 1, 2)) for (const o of c.solids) { const T = (o.T ||= frame(o.d).T); if (o.type !== 'ledge') add((o.at ||= world(o.d, o.s)), [T[0], T[2]], Math.max(o.hw - 0.12, 0.03), Math.max(o.hl - 0.15, 0.03), o.hl > 1 ? 0.86 : 0.55, o.hl > 1 ? 0.55 : 0.4); }
+    for (const p of v.feet || []) p.T ? add(p, p.T, 0.07, 0.38, 0.8, 0.2) : add(p, [0, 1], 0.08, 0.08, 0.6, 0.42);
+    occ.sort((a, b) => a[0] - b[0]); const nO = Math.min(occ.length, 20), oA = new Float32Array(80), oB = new Float32Array(80); for (let i = 0; i < nO; i++) { oA.set(occ[i].slice(1, 5), i * 4); oB.set(occ[i].slice(5, 9), i * 4); }
+    const C = { uOcc: oA, uOcd: oB, uVP: VP, uTime: v.time % 1000, uNoise: this.noise, uSun: SUN, uSunCol: pal.sun, uAmb: pal.amb, uZen: pal.zen, uHor: pal.hor, uGlow: pal.glow, uFog: pal.fog, uCity: pal.city, uCloud: pal.cloud, uLamp: pal.lamp, uShadow: this.shadow.tex, uShadowM: SM, uTexel: 1 / this.sn, uEnd: 432, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: [tan * aspect, tan], uBlob: v.blob };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms); gl.viewport(0, 0, this.w, this.h); gl.clear(gl.DEPTH_BUFFER_BIT); use(gl, prog.model, C); gl.uniform1i(prog.model.u.uOcn.loc, nO); this.models_(prog.model, v, eye, false);
     use(gl, prog.sky, C); this.full(this.ms, this.w, this.h);
     const n = Math.min(fx.fill(eye, cam.fwd, this.fxd, MAXFX), MAXFX);
     if (n) { gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (let i = 0; i < 3; i++) upload(gl, this.fxm.buffers[i], this.fxd[i], n * 4); use(gl, prog.fx, C); gl.bindVertexArray(this.fxm.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, n); }

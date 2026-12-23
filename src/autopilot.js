@@ -2,7 +2,7 @@
 // seconds ahead against the street, traffic and people, so it only commits to lines it can land.
 import { clamp, mix, ease } from './math.js';
 import { height, grade, frame, ROAD } from './road.js';
-const G = 14.5, DT = 1 / 30, HOLD = 0.46, FLIPS = ['kickflip', 'heelflip', 'tre', 'shuvit'];
+const G = 14.5, DT = 1 / 60, HOLD = 0.46, FLIPS = ['kickflip', 'heelflip', 'tre', 'shuvit'];
 
 export class Autopilot {
   constructor() { this.reset(); }
@@ -43,7 +43,7 @@ export class Autopilot {
       if (state === 'ride') {
         const gv = (gn.y - y) / DT, fall = y + vy * DT - 0.5 * G * DT * DT;
         if (fall > gn.y + 0.035 && vy - gv > 1.3) { y = fall; state = 'air'; air = 0; vy += kind === 'bump' ? 0 : 0.5; charge = 0; }
-        else { if (gn.y - y > 0.36) { o.hit = t; return o; } vy = mix(vy, clamp(gv, -9, 9), ease(40, DT)); y = gn.y; }
+        else { if (gn.y - y > 0.36 * 1.1) { o.hit = t; return o; } vy = mix(vy, clamp(gv, -9, 9), ease(40, DT)); y = gn.y; }
         kind = gn.kind;
       } else {
         y += vy * DT; o.air = t;
@@ -73,7 +73,9 @@ export class Autopilot {
   }
   /** Rails, ramps, gaps over oncoming cars and flat ground ollies, tried in order of spectacle. */
   hunt(r, H, w) {
-    const v = r.v, ok = (p, need) => { const q = this.roll(r, p, H, w, Math.min(5.2, 2.6 + Math.max(0, (p.end || r.d) - r.d) / v)); return !q.hit && !q.soft && need(q) ? q : null; }, G2 = [];
+    const v = r.v, ok = (p, need) => { const q = this.roll(r, p, H, w, Math.min(5.2, 2.6 + Math.max(0, (p.end || r.d) - r.d) / v)); if (q.hit || q.soft || !need(q)) return null;
+      // Only commit when a little slower or faster still comes down clean.
+      for (const k of [0.95, 1.04]) { const e = Object.create(r, { v: { value: v * k, writable: true } }), z = this.roll(e, p, H, w, Math.min(4.6, 2.4 + Math.max(0, (p.end || r.d) - r.d) / v)); if (z.hit || !need(z)) return null; } return q; }, G2 = [];
     for (const c of w.near(r.d, 0, 1)) {
       for (const q of c.rails) G2.push({ key: q, s: q.s, d: q.d0, end: q.d1, rail: q });
       for (const q of c.ramps) if (['kicker', 'dock', 'bank'].includes(q.kind) && !q.flat) G2.push({ key: q, s: q.s, d: q.d0, end: q.d0 + q.up, ramp: q });

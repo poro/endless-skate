@@ -86,7 +86,8 @@ export class World {
       } else {
         if (x < 0.36) { pipe(a, 24, k); ledge(a + 4, 8, s - k * 0.4, 0.45); } else if (x < 0.62) funbox(a + 6, s); else if (x < 0.8) { ledge(a + 2, 14, s, 0.5, 1); rail(a + 21, 11, s, 0.5); } else { const e = kicker(a, s, 1.2, 3.6, 1.5, 'bank'); ledge(e + 7, 13, s, 0.55, 1); }
       }
-      // Sidewalk life.
+      // Sidewalk life. Small furniture sits back from the kerb, clear of the riding line.
+      if (z === 1 || z === 2) { for (let e = d0 + 4; e < d0 + 38; e += 6.5) { put(e, k * 7.6, CURB, 1); P.meter(b); } put(d0 + 17.5, k * 10.2, CURB, 1); P.bin(b); if (r() < 0.6) for (let e = 0; e < 3; e++) { put(d0 + 33 + e * 0.55, k * 10.25, CURB, 1); P.newsbox(b, [[0.6, 0.05, 0.04, 0.7], [0.05, 0.2, 0.5, 0.7], [0.8, 0.5, 0.04, 0.7]][e]); } }
       let q = d0 + 8 + r() * 24; if (Math.abs(mod(q, 30) - 15) < 2.5) q += 5; if (r() < 0.42 && !c.ramps.some((p) => p.pipe && p.side === k)) hydrant(q, k * 7.75, r() < 0.45);
       if (z === 1 && r() < 0.4) { put(d0 + 24, k * 9.7, CURB); if (k < 0) b.R = b.R.map((v) => -v); P.busStop(b); put(d0 + 24, k * 9.7, CURB); P.sign(b, 'BUS', 0, 2.95, -1.9, 0.11, [0.3, 0.7, 1], 2, 0); solid(d0 + 24, k * 9.8, 1.9, 0.75, 2.5, 'stop'); }
       if (z > 1 && r() < 0.5) { const e = d0 + 13; if (!c.ramps.some((p) => p.pipe && p.side === k)) { put(e, k * 9.9, CURB); P.bench(b); solid(e, k * 9.9, 1, 0.28, 0.5, 'bench', true); } }
@@ -142,7 +143,7 @@ export class World {
           if (r() < 0.5) { put(d0 + 12, k * 12.8, CURB); b.tube([0, 0, 0], [0, 7.5, 0], 0.16, 0.16, [0.3, 0.3, 0.32, 0.6], 13, 8); b.box(0, 6.4, 0, 4.2, 2.2, 0.4, [0.7, 0.16, 0.08, 0.5]); P.sign(b, r() < 0.5 ? 'MOTEL' : 'DINER', 0, 7.9, -0.3, 0.19, [1, 0.85, 0.5], 2.2, 0); } }
         put(d0 + r() * 40, k * (56 + r() * 20), 0); P.tree(b, r, 11);
       } else if (z === 2) {
-        if (!cross) for (const e of [10, 30]) { const l = 16 + r() * 6; put(d0 + e, k * (11.4 + l / 2), CURB, 1); P.tower(b, r, 19, l); if (r() < 0.8) { put(d0 + e + 4, k * 8.9, CURB); P.tree(b, r, 4.6); } }
+        if (!cross) for (const e of [10, 30]) { const l = 16 + r() * 6; put(d0 + e, k * (11.4 + l / 2), CURB, 1); P.tower(b, r, 19, l); if (r() < 0.8) { put(d0 + e + 4, k * 8.9, CURB); b.box(0, 0.01, 0, 1.5, 0.03, 1.5, [0.05, 0.05, 0.055], 13); P.tree(b, r, 5.4); } }
         else for (const e of [2.5, 37.5]) { put(d0 + e, k * 19, CURB, 1); P.tower(b, r, 7, 15); }
         if (r() < 0.6 && !cross) c.emit.push({ type: 'steam', d: d0 + 10 + r() * 20, s: k * 5, h: 0.05 });
       } else if (k < 0) {

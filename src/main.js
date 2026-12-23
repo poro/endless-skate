@@ -62,11 +62,12 @@ function boot() {
   let last = performance.now(), acc = 0, frames = 0; const errs = [];
   function draw() {
     const pal = palette(r.d + 30), o = pos(), { T: tn, N } = frame(r.d); B.clear(); if (r.safe <= 0 || r.safe > 2.3 || r.state === 'bail' || mode === 'title' || Math.sin(time * 26) > -0.55 || r.dist < 40) body.draw(B, r, tn, N, time);
-    for (const p of T.peds) if (p.d < r.d + 130) { const q = at(p.d, p.s, Math.abs(p.s) > 7 ? CURB : 0.01), f = frame(p.d); const F = p.cross ? mul(f.N, p.cross) : mul(f.T, p.dir); person(B, p, [q[0] - o[0], q[1] - o[1], q[2] - o[2]], norm(p.hit ? [F[0], 0, F[2]] : F), time); }
+    const feet = []; for (const p of T.peds) if (p.d < r.d + 130) { const q = at(p.d, p.s, Math.abs(p.s) > 7 ? CURB : 0.01); feet.push(q); const f = frame(p.d); const F = p.cross ? mul(f.N, p.cross) : mul(f.T, p.dir); person(B, p, [q[0] - o[0], q[1] - o[1], q[2] - o[2]], norm(p.hit ? [F[0], 0, F[2]] : F), time); }
+    if (r.gnd && o[1] - r.gnd.y < 0.5 && r.state !== 'bail') { const q = o.slice(); q[1] = r.gnd.y; q.T = [tn[0], tn[2]]; feet.push(q); }
     for (const c of T.cars) { if (!c.pos) continue; const dim = 0.35 + pal.lamp; for (const s of [-0.68, 0.68]) { const h = (z, y, q) => add(add(add(c.pos, mul(c.F, z)), mul(c.R, s * q)), [0, y, 0]); if (c.dir < 0) fx.glows.push([h(c.L + 0.1, 0.62, 1), 0.55 + 0.35 * pal.lamp, [1.1 * dim, 0.95 * dim, 0.7 * dim]]); else fx.glows.push([h(-c.L - 0.1, 0.72, 1), c.brake ? 0.7 : 0.38, c.brake ? [1.8, 0.08, 0.04] : [0.8 * dim, 0.03, 0.02]]); } }
     if (pal.lamp > 0.1) for (const c of W.live.values()) for (const l of c.lamps || []) fx.glows.push([at(l[0], l[1], 6.9), 1.5, [0.75 * pal.lamp, 0.45 * pal.lamp, 0.2 * pal.lamp]]);
     cam.update(Math.min(0.1, draw.dt || 0.016), r, time, mode === 'title'); const g = r.gnd ? r.gnd.y : o[1], e = cam.eye;
-    R.render({ d: r.d, time, world: W, cars: T.cars.filter((c) => c.pos), cones: T.cones || [], origin: o, builder: B, cam, pal, fx, rush: mode === 'title' ? 0 : clamp((r.v - 8) / 12), hit, blob: [o[0] - e[0], g - e[1], o[2] - e[2], clamp(1 - (o[1] - g) * 0.6)] });
+    R.render({ d: r.d, time, world: W, cars: T.cars.filter((c) => c.pos), cones: T.cones || [], feet, origin: o, builder: B, cam, pal, fx, rush: mode === 'title' ? 0 : clamp((r.v - 8) / 12), hit, blob: [o[0] - e[0], g - e[1], o[2] - e[2], clamp(1 - (o[1] - g) * 0.6)] });
     hud.update(r, zoneAt(r.d));
   }
   function loop(now) {

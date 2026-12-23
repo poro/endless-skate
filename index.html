@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Endless Skate</title>
+  <meta name="description" content="Skate an endless downhill through suburbs, strip malls, downtown and the waterfront. Built from code, with no engine and no assets.">
+  <meta name="theme-color" content="#17181b">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body data-state="title">
+  <canvas id="view" tabindex="-1" aria-label="Endless Skate game view"></canvas>
+  <div id="hud">
+    <div id="zonebox"><span id="zone"></span></div>
+    <div id="speedo"><span id="speed">0</span><small>km/h</small><div id="dist">0 m</div></div>
+    <div id="points"><div id="score">0</div><div id="best">Best 0</div></div>
+    <div id="combo"><span id="mult">×1</span> <span id="pts">0</span><div class="track"><i id="bar"></i></div></div>
+    <div id="feed" role="status"></div>
+    <div id="balance"><i id="needle"></i></div>
+    <div class="track pop"><i id="charge"></i></div>
+  </div>
+  <div id="tools"><button id="swap" aria-label="Switch board">Street Deck</button><button id="pause">Pause</button><button id="mute" aria-pressed="false">Sound on</button></div>
+  <p id="hint"><b>A D</b> steer <b>W</b> push <b>S</b> slide <b>Space</b> ollie <b>J K L I</b> flips <b>Q E</b> spin <b>U O</b> grab <b>F</b> manual</p>
+  <p id="demotag">Demo. Press Enter to skate it yourself.</p>
+  <div id="pads"><div><button data-act="push">Push</button><button data-act="slide">Slide</button><button data-act="manual">Manual</button></div><div><button data-act="flip">Flip</button><button data-act="spin">Spin</button><button data-act="grab">Grab</button><button data-act="jump" class="big">Ollie</button></div></div>
+  <div id="paused" hidden><h2>Paused</h2><button id="resume" class="main">Keep skating</button><button id="restart">Restart the run</button></div>
+  <main id="intro">
+    <h1>Endless <br>Skate</h1>
+    <p id="lead">One street, all downhill. Suburbs, strip malls, downtown, the waterfront, then round again.</p>
+    <div class="pick" role="group" aria-label="Choose your board">
+      <button data-board="street" aria-pressed="true"><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M8 9c6 7 10 8 18 8h68c8 0 12-1 18-8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="33" cy="26" r="5.5"/><circle cx="87" cy="26" r="5.5"/></svg><b>Street Deck</b><span>Snappy pop, quick flips, long grinds</span></button>
+      <button data-board="longboard" aria-pressed="false"><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M3 13c30 5 84 5 114 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="25" r="7.5"/><circle cx="98" cy="25" r="7.5"/></svg><b>Downhill Longboard</b><span>Higher top speed, deep carves, big slides</span></button>
+    </div>
+    <div class="row"><button id="go" class="main">Drop in</button><button id="watch">Watch the demo</button></div>
+    <dl class="keys">
+      <div><dt>A D</dt><dd>Carve and steer</dd></div><div><dt>W</dt><dd>Push, then tuck</dd></div><div><dt>S</dt><dd>Power slide</dd></div>
+      <div><dt>Space</dt><dd>Hold to crouch, release to ollie</dd></div><div><dt>J L</dt><dd>Kickflip, heelflip</dd></div><div><dt>K I</dt><dd>Pop shuvit, 360 flip</dd></div>
+      <div><dt>Q E</dt><dd>Spin in the air</dd></div><div><dt>U O</dt><dd>Indy, melon grab</dd></div><div><dt>F</dt><dd>Hold to manual, steer to balance</dd></div>
+      <div><dt>M R</dt><dd>Switch board, restart</dd></div><div><dt>N P</dt><dd>Sound, pause</dd></div><div><dt>Grind</dt><dd>Land on a rail, ledge or kerb</dd></div>
+    </dl>
+    <dl class="touch"><div><dt>Drag</dt><dd>Steer</dd></div><div><dt>Swipe up</dt><dd>Ollie, or hold the Ollie button</dd></div><div><dt>Swipe in the air</dt><dd>Flip tricks</dd></div><div><dt>Grind</dt><dd>Land on a rail or ledge</dd></div></dl>
+  </main>
+  <div id="fail" hidden><h2>Can't start the game</h2><p></p></div>
+  <noscript>Endless Skate needs JavaScript and WebGL2.</noscript>
+</body>
+</html>
